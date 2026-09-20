@@ -2,20 +2,20 @@ import os
 from flask import Blueprint, jsonify, request
 from app.models.movie import Movie
 from app.models.download_link import DownloadLink
-from sqlalchemy import exists, and_, func
+from sqlalchemy import exists, func
 from app import db
 
 movies_bp = Blueprint('movies', __name__, url_prefix='/api')
 
 
-def has_non_youtube_link():
-    """Subquery: movie has at least one non-YouTube download link."""
-    return exists().where(
-        and_(
-            DownloadLink.movie_id == Movie.id,
-            DownloadLink.host != 'YouTube'
-        )
-    )
+def has_link():
+    """Subquery: movie has at least one download link (any host, YouTube
+    included). Previously this required a *non*-YouTube link, which — with
+    no exemption for regular movies the way Nollywood had one — silently
+    hid every movie whose only link was YouTube from both the main listing
+    and the random-pick endpoint. YouTube is a valid watchable link, so a
+    movie just needs a link at all, same rule for every genre."""
+    return exists().where(DownloadLink.movie_id == Movie.id)
 
 
 @movies_bp.route('/movies/<slug>', methods=['DELETE'])
@@ -37,11 +37,11 @@ def delete_movie(slug):
 @movies_bp.route('/movies/random')
 def get_random_movie():
     """One random movie, for the Telegram bot's periodic spotlight posts.
-    Same non-YouTube-link rule as the main listing, so a random pick never
+    Same has_link() rule as the main listing, so a random pick never
     surfaces a movie with nothing watchable behind it."""
     movie = (
         Movie.query
-        .filter(has_non_youtube_link())
+        .filter(has_link())
         .order_by(func.random())
         .first()
     )
@@ -60,11 +60,10 @@ def get_movies():
     if genre:
         query = query.filter(Movie.genre.ilike(f'%{genre}%'))
 
-    # YouTube-only movies only appear under the Nollywood filter.
-    # For all other feeds (no genre or any other genre), exclude them.
-    is_nollywood = genre and 'nollywood' in genre.lower()
-    if not is_nollywood:
-        query = query.filter(has_non_youtube_link())
+    # Only require that a movie have some watchable link — same rule for
+    # every genre, Nollywood included, so nothing with a real link (even a
+    # YouTube-only one) is silently excluded.
+    query = query.filter(has_link())
 
     # Show newest year first, then most recently added within same year
     movies = query.order_by(
