@@ -1,7 +1,7 @@
 import requests
 from config import BACKEND_API_URL, INTERNAL_API_KEY, POSTS_PER_CYCLE
 
-SITE_URL = "https://9janetmovies.com.ng"
+SITE_URL = "https://www.9janetmovies.com.ng"
 
 
 def fetch_posts(limit: int = None) -> list[dict]:
