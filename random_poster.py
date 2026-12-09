@@ -14,7 +14,7 @@ from poster import post_to_channel
 from content_processor import format_post
 from database import log_post
 
-RANDOM_MOVIE_API_URL = "https://9janetmovies.com.ng/api/movies/random"
+RANDOM_MOVIE_API_URL = "https://www.9janetmovies.com.ng/api/movies/random"
 
 _thread: threading.Thread | None = None
 _stop_event = threading.Event()
