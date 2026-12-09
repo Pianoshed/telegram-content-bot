@@ -12,6 +12,7 @@ Handles:
 Requires: pip install python-telegram-bot==21.* google-genai
 """
 
+import os
 import logging
 import threading
 import asyncio
@@ -67,7 +68,12 @@ async def get_ai_reply(user_message: str, history: list[dict]) -> str:
     from google.genai import types
     from google.genai import errors
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    # "-latest" model aliases only exist on the v1beta endpoint; newer SDK
+    # versions default to v1, which returns 404 for them.
+    client = genai.Client(
+        api_key=GEMINI_API_KEY,
+        http_options=types.HttpOptions(api_version="v1beta"),
+    )
 
     # Gemini's chat format uses role "model" instead of "assistant".
     gemini_history = [
@@ -83,7 +89,7 @@ async def get_ai_reply(user_message: str, history: list[dict]) -> str:
             # "-latest" tracks Google's current free-tier Flash model, so this
             # doesn't hard-break every time they retire a dated model name
             # (which is what happened with gemini-2.0-flash).
-            model="gemini-flash-latest",
+            model=os.environ.get("GEMINI_MODEL", "gemini-flash-latest"),
             config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT),
             history=gemini_history,
         )
