@@ -2,7 +2,7 @@ import threading
 import time
 
 from config import DAILY_POST_CAP, REPOST_COOLDOWN_DAYS
-from content_fetcher import fetch_posts
+from content_fetcher import iter_posts
 from content_processor import format_post
 from poster import post_to_channel
 from database import (
@@ -56,8 +56,7 @@ def _handle_results(post: dict, results: list[dict], is_repost: bool = False):
 def _next_item():
     """Pick the next thing to post: prefer fresh content, fall back to a
     repost of older queued content so the channel doesn't go quiet."""
-    posts = fetch_posts()
-    for post in posts:
+    for post in iter_posts():
         if not is_already_posted(post["link"]):
             return post, False  # (post, is_repost)
 
