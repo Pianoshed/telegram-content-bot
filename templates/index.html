@@ -1,690 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TG Content Bot · Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9janetmovies Bot Dashboard</title>
 <style>
   :root {
-    --bg:        #0d1117;
-    --surface:   #161b22;
-    --surface2:  #1c2230;
-    --border:    #30363d;
-    --tg:        #229ed9;
-    --tg-dim:    #1a7aaa;
-    --green:     #3fb950;
-    --red:       #f85149;
-    --yellow:    #d29922;
-    --purple:    #a371f7;
-    --text:      #e6edf3;
-    --muted:     #8b949e;
-    --radius:    10px;
+    --bg: #f4f5f8; --card: #ffffff; --text: #151923; --muted: #6a7285;
+    --line: #e4e7ee; --accent: #e50914; --accent-soft: #fde8ea;
+    --ok: #12a150; --ok-soft: #e3f6ec; --err: #d92d20; --err-soft: #fdecea;
+    --warn: #b7791f; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.05);
   }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1016; --card: #171a23; --text: #eceef4; --muted: #8e96ab;
+      --line: #262b38; --accent: #ff4b55; --accent-soft: #2a1519;
+      --ok: #3ddc84; --ok-soft: #12261b; --err: #ff6b60; --err-soft: #2b1614;
+      --warn: #f5c451; --shadow: none;
+    }
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
   body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.5;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 0 0 48px;
   }
-
-  /* ── Layout ── */
-  .layout { display: flex; min-height: 100vh; }
-
-  aside {
-    width: 220px;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    padding: 24px 0;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .logo {
-    padding: 0 20px 28px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .logo-icon {
-    width: 36px; height: 36px;
-    background: var(--tg);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-  }
-
-  .logo-text { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
-  .logo-sub  { font-size: 11px; color: var(--muted); }
-
-  nav { flex: 1; }
-
-  nav a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 20px;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    border-left: 2px solid transparent;
-    transition: all 0.15s;
-    cursor: pointer;
-  }
-
-  nav a:hover, nav a.active {
-    color: var(--text);
-    background: var(--surface2);
-    border-left-color: var(--tg);
-  }
-
-  .main { flex: 1; overflow-y: auto; }
-
   header {
-    padding: 20px 32px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--surface);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    gap: 16px;
-    flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
   }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .bar { display: flex; align-items: center; gap: 12px; height: 60px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
+          display: grid; place-items: center; color: #fff; font-size: 18px; }
+  .bar h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+  .bar small { color: var(--muted); display: block; font-weight: 400; font-size: 12px; margin-top: -2px; }
+  .spacer { flex: 1; }
+  .live { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+  .dot.off { background: var(--err); }
 
-  .header-title { font-size: 16px; font-weight: 600; }
+  main { padding-top: 20px; display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+          padding: 18px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0 0 12px; font-size: 14px; font-weight: 650; color: var(--muted);
+             text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 8px; }
+  .card h2 .right { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
 
-  .status-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .v.ok { color: var(--ok); } .stat .v.err { color: var(--err); }
+  .bar-track { height: 7px; border-radius: 99px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s; }
 
-  .status-pill {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 13px;
-    padding: 5px 12px;
-    border-radius: 20px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    font-weight: 500;
+  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .svc { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+  .svc .top { display: flex; align-items: center; gap: 10px; }
+  .svc .name { font-weight: 600; }
+  .svc .desc { color: var(--muted); font-size: 13px; }
+  .pill { margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
+          background: var(--err-soft); color: var(--err); }
+  .pill.on { background: var(--ok-soft); color: var(--ok); }
+
+  button {
+    font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--card);
+    color: var(--text); border-radius: 10px; padding: 8px 14px; cursor: pointer; transition: .15s;
   }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .55; cursor: wait; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.danger { color: var(--err); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-  .status-pill .pill-label { color: var(--muted); }
+  .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .post { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); display: flex; flex-direction: column; }
+  .post .img { aspect-ratio: 2/3; background: var(--line) center/cover no-repeat; position: relative; }
+  .post .badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.7); color: #fff;
+                 font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+  .post .body { padding: 10px 12px 12px; display: grid; gap: 4px; }
+  .post .t { font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .post a { color: var(--accent); font-size: 13px; text-decoration: none; font-weight: 600; }
 
-  .dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
-    transition: background 0.3s;
-  }
-  .dot.on  { background: var(--green); box-shadow: 0 0 6px var(--green); }
-  .dot.off { background: var(--muted); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { padding: 5px 12px; font-size: 13px; border-radius: 99px; }
+  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: color-mix(in srgb, var(--bg) 50%, var(--card)); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  td.time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.msg { color: var(--muted); max-width: 360px; word-break: break-word; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+  .tag.success { background: var(--ok-soft); color: var(--ok); }
+  .tag.error { background: var(--err-soft); color: var(--err); }
+  .empty { padding: 28px; text-align: center; color: var(--muted); }
 
-  /* ── Content area ── */
-  .content { padding: 28px 32px; }
+  #toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; }
+  .toast { background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600;
+           font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: in .2s ease; max-width: 320px; }
+  .toast.err { background: var(--err); color: #fff; }
+  @keyframes in { from { transform: translateY(8px); opacity: 0; } }
 
-  /* ── Stats grid ── */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 16px;
-    margin-bottom: 28px;
-  }
-
-  .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-
-  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
-  .stat-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat-value.tg     { color: var(--tg); }
-  .stat-value.green  { color: var(--green); }
-  .stat-value.red    { color: var(--red); }
-  .stat-value.yellow { color: var(--yellow); }
-  .stat-value.purple { color: var(--purple); }
-  .stat-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
-
-  /* ── Controls ── */
-  .controls {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 20px;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .controls:last-of-type { margin-bottom: 28px; }
-
-  .controls-label { font-size: 13px; color: var(--muted); font-weight: 500; flex: 1; min-width: 160px; }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s;
-    font-family: inherit;
-  }
-
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .btn-primary {
-    background: var(--tg);
-    color: #fff;
-    border-color: var(--tg);
-  }
-  .btn-primary:hover:not(:disabled) { background: var(--tg-dim); }
-
-  .btn-danger {
-    background: transparent;
-    color: var(--red);
-    border-color: var(--red);
-  }
-  .btn-danger:hover:not(:disabled) { background: rgba(248,81,73,.1); }
-
-  .btn-ghost {
-    background: var(--surface2);
-    color: var(--text);
-    border-color: var(--border);
-  }
-  .btn-ghost:hover:not(:disabled) { border-color: var(--tg); color: var(--tg); }
-
-  .btn-sm { padding: 5px 12px; font-size: 12px; }
-
-  /* ── Two-column lower area ── */
-  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-
-  .panel-header {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  /* ── Log table ── */
-  .log-list { overflow-y: auto; max-height: 360px; }
-
-  .log-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 18px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-  }
-
-  .log-item:last-child { border-bottom: none; }
-
-  .log-badge {
-    flex-shrink: 0;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-top: 1px;
-  }
-
-  .log-badge.success { background: rgba(63,185,80,.15); color: var(--green); }
-  .log-badge.error   { background: rgba(248,81,73,.15);  color: var(--red); }
-
-  .log-title { font-weight: 500; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-  .log-meta  { font-size: 11px; color: var(--muted); }
-
-  /* ── Feed preview ── */
-  .feed-list { overflow-y: auto; max-height: 360px; }
-
-  .feed-item {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .feed-item:last-child { border-bottom: none; }
-
-  .feed-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-
-  .feed-excerpt {
-    font-size: 12px;
-    color: var(--muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .feed-link {
-    display: inline-block;
-    margin-top: 6px;
-    font-size: 11px;
-    color: var(--tg);
-    text-decoration: none;
-  }
-
-  .feed-link:hover { text-decoration: underline; }
-
-  .feed-image {
-    width: 100%;
-    height: 80px;
-    object-fit: cover;
-    border-radius: 6px;
-    margin-bottom: 8px;
-  }
-
-  /* ── Toast ── */
-  #toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 100;
-    padding: 12px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.25s;
-    pointer-events: none;
-    max-width: 320px;
-  }
-  #toast.show { opacity: 1; transform: translateY(0); }
-  #toast.ok  { border-color: var(--green); }
-  #toast.err { border-color: var(--red); }
-
-  /* ── Empty state ── */
-  .empty { padding: 40px 18px; text-align: center; color: var(--muted); font-size: 13px; }
-
-  /* ── Loading ── */
-  .loading { display: inline-block; width: 12px; height: 12px; border: 2px solid transparent; border-top-color: currentColor; border-radius: 50%; animation: spin .6s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── Mono ── */
-  .mono { font-family: 'JetBrains Mono', monospace; }
-
-  @media (max-width: 900px) {
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    .lower { grid-template-columns: 1fr; }
-    aside { display: none; }
-    .content { padding: 20px 16px; }
+  @media (max-width: 560px) {
+    .bar small { display: none; }
+    .stat .v { font-size: 22px; }
+    td.msg { max-width: 200px; }
   }
 </style>
 </head>
 <body>
-<div class="layout">
-
-  <!-- Sidebar -->
-  <aside>
-    <div class="logo">
-      <div class="logo-icon">✈</div>
-      <div>
-        <div class="logo-text">TG Bot</div>
-        <div class="logo-sub">Content Poster</div>
-      </div>
-    </div>
-    <nav>
-      <a class="active" onclick="showSection('dashboard')">📊 &nbsp;Dashboard</a>
-      <a onclick="showSection('feed')">📰 &nbsp;Feed Preview</a>
-      <a onclick="showSection('logs')">📋 &nbsp;Post Logs</a>
-    </nav>
-  </aside>
-
-  <!-- Main -->
-  <div class="main">
-    <header>
-      <span class="header-title">Content Bot Dashboard</span>
-      <div class="status-group">
-        <div class="status-pill">
-          <span class="pill-label">Scheduler</span>
-          <span class="dot" id="status-dot-sched"></span>
-          <span id="status-text-sched">Checking…</span>
-        </div>
-        <div class="status-pill">
-          <span class="pill-label">Bot</span>
-          <span class="dot" id="status-dot-bot"></span>
-          <span id="status-text-bot">Checking…</span>
-        </div>
-        <div class="status-pill">
-          <span class="pill-label">Random</span>
-          <span class="dot" id="status-dot-random"></span>
-          <span id="status-text-random">Checking…</span>
-        </div>
-      </div>
-    </header>
-
-    <div class="content">
-
-      <!-- Stats -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Total Posted</div>
-          <div class="stat-value tg" id="stat-total">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Posted Today</div>
-          <div class="stat-value yellow" id="stat-today">—</div>
-          <div class="stat-hint" id="stat-today-hint"></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Successful</div>
-          <div class="stat-value green" id="stat-success">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Errors</div>
-          <div class="stat-value red" id="stat-errors">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Members Joined</div>
-          <div class="stat-value purple" id="stat-members">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Conversations</div>
-          <div class="stat-value tg" id="stat-convos">—</div>
-        </div>
-      </div>
-
-      <!-- Scheduler controls -->
-      <div class="controls">
-        <span class="controls-label">📤 Posting scheduler</span>
-        <button class="btn btn-primary" id="btn-start" onclick="startScheduler()">▶ Start</button>
-        <button class="btn btn-danger"  id="btn-stop"  onclick="stopScheduler()">■ Stop</button>
-        <button class="btn btn-ghost"   id="btn-postnow" onclick="postNow()">⚡ Post Now</button>
-        <button class="btn btn-ghost"   onclick="testConnection()">🔗 Test Token</button>
-        <button class="btn btn-ghost btn-sm" onclick="refreshAll()" title="Refresh">↻</button>
-      </div>
-
-      <!-- Bot controls -->
-      <div class="controls">
-        <span class="controls-label">💬 Conversation bot (replies + welcomes)</span>
-        <button class="btn btn-primary" id="btn-bot-start" onclick="startConvoBot()">▶ Start</button>
-        <button class="btn btn-danger"  id="btn-bot-stop"  onclick="stopConvoBot()">■ Stop</button>
-      </div>
-
-      <!-- Random poster controls -->
-      <div class="controls">
-        <span class="controls-label">🎲 Random spotlight posts (independent of scheduler)</span>
-        <button class="btn btn-primary" id="btn-random-start" onclick="startRandomPoster()">▶ Start</button>
-        <button class="btn btn-danger"  id="btn-random-stop"  onclick="stopRandomPoster()">■ Stop</button>
-      </div>
-
-      <!-- Lower panels -->
-      <div class="lower">
-
-        <!-- Recent Logs -->
-        <div class="panel" id="panel-logs">
-          <div class="panel-header">
-            📋 Recent Posts
-            <button class="btn btn-ghost btn-sm" onclick="loadLogs()">Refresh</button>
-          </div>
-          <div class="log-list" id="log-list">
-            <div class="empty">Loading logs…</div>
-          </div>
-        </div>
-
-        <!-- Feed Preview -->
-        <div class="panel" id="panel-feed">
-          <div class="panel-header">
-            📰 RSS Feed Preview
-            <button class="btn btn-ghost btn-sm" onclick="loadFeed()">Reload</button>
-          </div>
-          <div class="feed-list" id="feed-list">
-            <div class="empty">Loading feed…</div>
-          </div>
-        </div>
-
-      </div>
-    </div>
+<header>
+  <div class="wrap bar">
+    <div class="logo">🎬</div>
+    <h1>9janetmovies Bot<small>Telegram content dashboard</small></h1>
+    <div class="spacer"></div>
+    <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">connecting…</span></div>
+    <button id="themeBtn" title="Toggle theme" aria-label="Toggle theme">🌓</button>
   </div>
-</div>
+</header>
 
-<!-- Toast -->
-<div id="toast"></div>
+<div class="wrap">
+<main>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <h2>Services</h2>
+    <div class="services">
+      <div class="svc" data-svc="scheduler">
+        <div class="top"><span class="name">📅 Scheduler</span><span class="pill" id="p-scheduler">…</span></div>
+        <div class="desc">Posts new movies, Nollywood and series in rotation, evenly through the day.</div>
+        <div class="actions"><button class="primary" data-act="start" data-url="/api/start">Start</button>
+          <button class="danger" data-act="stop" data-url="/api/stop">Stop</button></div>
+      </div>
+      <div class="svc" data-svc="bot">
+        <div class="top"><span class="name">🤖 Chat bot</span><span class="pill" id="p-bot">…</span></div>
+        <div class="desc">Answers /search, /latest, /random and chats with members.</div>
+        <div class="actions"><button class="primary" data-act="start" data-url="/api/bot/start">Start</button>
+          <button class="danger" data-act="stop" data-url="/api/bot/stop">Stop</button></div>
+      </div>
+      <div class="svc" data-svc="random">
+        <div class="top"><span class="name">🎲 Random spotlight</span><span class="pill" id="p-random">…</span></div>
+        <div class="desc">Posts a surprise movie or series at random intervals.</div>
+        <div class="actions"><button class="primary" data-act="start" data-url="/api/random-poster/start">Start</button>
+          <button class="danger" data-act="stop" data-url="/api/random-poster/stop">Stop</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Quick actions</h2>
+    <div class="actions">
+      <button class="primary" id="postNow">⚡ Post now</button>
+      <button id="testConn">🔌 Test Telegram connection</button>
+      <button id="loadPreview">👀 Preview next posts</button>
+    </div>
+  </section>
+
+  <section class="card" id="previewCard" hidden>
+    <h2>Feed preview <span class="right" id="previewNote"></span></h2>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <section class="card">
+    <h2>Activity log <span class="right" id="logCount"></span></h2>
+    <div class="toolbar" id="filters">
+      <button class="chip active" data-f="all">All</button>
+      <button class="chip" data-f="success">Success</button>
+      <button class="chip" data-f="error">Errors</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time (UTC)</th><th>Status</th><th>Title</th><th>Details</th></tr></thead>
+        <tbody id="logs"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</div>
+<div id="toasts"></div>
 
 <script>
-  // ─── Toast ───────────────────────────────────────────────────────────────
-  let toastTimer;
-  function toast(msg, type = 'ok') {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.className = `show ${type}`;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.className = ''; }, 3500);
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg, err) {
+  const t = document.createElement("div");
+  t.className = "toast" + (err ? " err" : "");
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+const saved = localStorage.getItem("theme");
+if (saved) root.dataset.theme = saved;
+$("#themeBtn").onclick = () => {
+  const dark = root.dataset.theme
+    ? root.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  localStorage.setItem("theme", root.dataset.theme);
+};
+
+/* ---------- stats ---------- */
+function renderStats(s) {
+  const cap = s.daily_cap || 0;
+  const pct = cap ? Math.min(100, Math.round((s.posts_today / cap) * 100)) : 0;
+  const total = (s.success || 0) + (s.errors || 0);
+  const rate = total ? Math.round((s.success / total) * 100) + "%" : "–";
+  $("#stats").innerHTML = `
+    <div class="stat"><div class="k">Total posted</div><div class="v">${s.total_posted ?? 0}</div></div>
+    <div class="stat"><div class="k">Today${cap ? " / " + cap : ""}</div><div class="v">${s.posts_today ?? 0}</div>
+      ${cap ? `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>` : ""}</div>
+    <div class="stat"><div class="k">Success rate</div><div class="v ok">${rate}</div></div>
+    <div class="stat"><div class="k">Errors logged</div><div class="v err">${s.errors ?? 0}</div></div>
+    <div class="stat"><div class="k">Members joined</div><div class="v">${s.members_joined ?? 0}</div></div>
+    <div class="stat"><div class="k">Conversations</div><div class="v">${s.conversations ?? 0}</div></div>`;
+
+  const set = (id, on) => { const p = $(id); p.textContent = on ? "Running" : "Stopped"; p.classList.toggle("on", !!on); };
+  set("#p-scheduler", s.scheduler_running || s.running);
+  set("#p-bot", s.bot_running);
+  set("#p-random", s.random_poster_running);
+}
+
+async function loadStats() {
+  try {
+    renderStats(await api("/api/stats"));
+    $("#liveDot").className = "dot on";
+    $("#liveTxt").textContent = "live · " + new Date().toLocaleTimeString();
+  } catch (e) {
+    $("#liveDot").className = "dot off";
+    $("#liveTxt").textContent = "offline";
   }
+}
 
-  // ─── Stats ───────────────────────────────────────────────────────────────
-  async function loadStats() {
-    const res = await fetch('/api/stats');
-    const d = await res.json();
+/* ---------- logs ---------- */
+let allLogs = [], filter = "all";
+function renderLogs() {
+  const rows = allLogs.filter(l => filter === "all" || l.status === filter);
+  $("#logCount").textContent = rows.length + " shown";
+  $("#logs").innerHTML = rows.length ? rows.map(l => `
+    <tr>
+      <td class="time">${esc((l.created_at || "").slice(5, 16))}</td>
+      <td><span class="tag ${l.status === "success" ? "success" : "error"}">${esc(l.status)}</span></td>
+      <td>${l.link ? `<a href="${esc(l.link)}" target="_blank" rel="noopener" style="color:inherit">${esc(l.title)}</a>` : esc(l.title)}</td>
+      <td class="msg">${esc(l.message)}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">Nothing here yet</td></tr>`;
+}
+async function loadLogs() {
+  try { allLogs = await api("/api/logs"); renderLogs(); } catch (e) {}
+}
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === b));
+  renderLogs();
+});
 
-    document.getElementById('stat-total').textContent    = d.total_posted ?? 0;
-    document.getElementById('stat-today').textContent    = d.posts_today ?? 0;
-    document.getElementById('stat-success').textContent  = d.success ?? 0;
-    document.getElementById('stat-errors').textContent   = d.errors  ?? 0;
-    document.getElementById('stat-members').textContent  = d.members_joined ?? 0;
-    document.getElementById('stat-convos').textContent   = d.conversations ?? 0;
+/* ---------- actions ---------- */
+async function act(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { toast(e.message || "Failed", true); }
+  btn.disabled = false;
+  loadStats(); loadLogs();
+}
 
-    if (d.daily_post_cap) {
-      document.getElementById('stat-today-hint').textContent = `of ${d.daily_post_cap} daily cap`;
-    }
+document.querySelectorAll(".svc button").forEach(b => b.onclick = () => act(b, async () => {
+  const r = await api(b.dataset.url, { method: "POST" });
+  toast(r.message || "Done");
+}));
 
-    setPill('sched', d.scheduler_running);
-    setPill('bot', d.bot_running);
-    setPill('random', d.random_poster_running);
-  }
+$("#postNow").onclick = e => act(e.currentTarget, async () => {
+  await api("/api/post-now", { method: "POST" });
+  toast("Posting… check the log in a few seconds");
+  setTimeout(loadLogs, 4000);
+});
 
-  function setPill(key, isOn) {
-    const dot  = document.getElementById(`status-dot-${key}`);
-    const text = document.getElementById(`status-text-${key}`);
-    dot.className = isOn ? 'dot on' : 'dot off';
-    text.textContent = isOn ? 'Running' : 'Stopped';
-  }
+$("#testConn").onclick = e => act(e.currentTarget, async () => {
+  const r = await api("/api/test-connection");
+  if (r.ok) toast("Connected as @" + r.result.username);
+  else toast(r.description || "Connection failed", true);
+});
 
-  // ─── Logs ─────────────────────────────────────────────────────────────────
-  async function loadLogs() {
-    const res = await fetch('/api/logs');
-    const logs = await res.json();
-    const el = document.getElementById('log-list');
-
-    if (!logs.length) {
-      el.innerHTML = '<div class="empty">No posts yet.</div>';
-      return;
-    }
-
-    el.innerHTML = logs.map(l => `
-      <div class="log-item">
-        <span class="log-badge ${l.status}">${l.status}</span>
-        <div>
-          <div class="log-title">${escHtml(l.title || '—')}</div>
-          <div class="log-meta mono">${l.created_at || ''}</div>
-          ${l.message ? `<div class="log-meta" style="color:var(--red)">${escHtml(l.message)}</div>` : ''}
-        </div>
+$("#loadPreview").onclick = e => act(e.currentTarget, async () => {
+  const r = await api("/api/preview-feed");
+  if (!r.ok) throw new Error(r.error || "Preview failed");
+  $("#previewCard").hidden = false;
+  $("#previewNote").textContent = r.posts.length + " items";
+  $("#feed").innerHTML = r.posts.map(p => `
+    <div class="post">
+      <div class="img" style="${p.image ? `background-image:url('${esc(p.image)}')` : ""}">
+        <span class="badge">${esc(p.link.includes("/series/") ? "Series" : (p.category === "nollywood" ? "Nollywood" : "Movie"))}</span>
       </div>
-    `).join('');
-  }
+      <div class="body"><div class="t">${esc(p.title)}</div>
+        <a href="${esc(p.link)}" target="_blank" rel="noopener">Open ↗</a></div>
+    </div>`).join("");
+});
 
-  // ─── Feed preview ─────────────────────────────────────────────────────────
-  async function loadFeed() {
-    const el = document.getElementById('feed-list');
-    el.innerHTML = '<div class="empty"><span class="loading"></span> Fetching RSS…</div>';
-    const res = await fetch('/api/preview-feed');
-    const d   = await res.json();
-
-    if (!d.ok) {
-      el.innerHTML = `<div class="empty" style="color:var(--red)">⚠ ${escHtml(d.error)}</div>`;
-      return;
-    }
-
-    if (!d.posts.length) {
-      el.innerHTML = '<div class="empty">No posts in feed.</div>';
-      return;
-    }
-
-    el.innerHTML = d.posts.map(p => `
-      <div class="feed-item">
-        ${p.image ? `<img class="feed-image" src="${escHtml(p.image)}" alt="" loading="lazy">` : ''}
-        <div class="feed-title">${escHtml(p.title)}</div>
-        <div class="feed-excerpt">${escHtml(p.content)}</div>
-        <a class="feed-link" href="${escHtml(p.link)}" target="_blank">🔗 Open →</a>
-      </div>
-    `).join('');
-  }
-
-  // ─── Scheduler actions ─────────────────────────────────────────────────────
-  async function startScheduler() {
-    const btn = document.getElementById('btn-start');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Starting…';
-    const res = await fetch('/api/start', { method: 'POST' });
-    const d   = await res.json();
-    toast(d.message, d.ok ? 'ok' : 'err');
-    btn.disabled = false;
-    btn.innerHTML = '▶ Start';
-    refreshAll();
-  }
-
-  async function stopScheduler() {
-    const btn = document.getElementById('btn-stop');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Stopping…';
-    await fetch('/api/stop', { method: 'POST' });
-    toast('Scheduler stopped.');
-    btn.disabled = false;
-    btn.innerHTML = '■ Stop';
-    refreshAll();
-  }
-
-  async function postNow() {
-    const btn = document.getElementById('btn-postnow');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Posting…';
-    await fetch('/api/post-now', { method: 'POST' });
-    toast('⚡ Posting triggered in background.');
-    btn.disabled = false;
-    btn.innerHTML = '⚡ Post Now';
-    setTimeout(() => { loadLogs(); loadStats(); }, 3000);
-  }
-
-  async function testConnection() {
-    const res = await fetch('/api/test-connection');
-    const d   = await res.json();
-    if (d.ok) {
-      toast(`✅ Connected as @${d.result?.username}`, 'ok');
-    } else {
-      toast(`❌ ${d.description || 'Connection failed'}`, 'err');
-    }
-  }
-
-  // ─── Conversation bot actions ───────────────────────────────────────────────
-  async function startConvoBot() {
-    const btn = document.getElementById('btn-bot-start');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Starting…';
-    const res = await fetch('/api/bot/start', { method: 'POST' });
-    const d   = await res.json();
-    toast(d.message, d.ok ? 'ok' : 'err');
-    btn.disabled = false;
-    btn.innerHTML = '▶ Start';
-    refreshAll();
-  }
-
-  async function stopConvoBot() {
-    const btn = document.getElementById('btn-bot-stop');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Stopping…';
-    const res = await fetch('/api/bot/stop', { method: 'POST' });
-    const d   = await res.json();
-    toast(d.message || 'Bot stopped.');
-    btn.disabled = false;
-    btn.innerHTML = '■ Stop';
-    refreshAll();
-  }
-
-  // ─── Random poster actions ─────────────────────────────────────────────────
-  async function startRandomPoster() {
-    const btn = document.getElementById('btn-random-start');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Starting…';
-    const res = await fetch('/api/random-poster/start', { method: 'POST' });
-    const d   = await res.json();
-    toast(d.message, d.ok ? 'ok' : 'err');
-    btn.disabled = false;
-    btn.innerHTML = '▶ Start';
-    refreshAll();
-  }
-
-  async function stopRandomPoster() {
-    const btn = document.getElementById('btn-random-stop');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading"></span> Stopping…';
-    const res = await fetch('/api/random-poster/stop', { method: 'POST' });
-    const d   = await res.json();
-    toast(d.message || 'Random poster stopped.');
-    btn.disabled = false;
-    btn.innerHTML = '■ Stop';
-    refreshAll();
-  }
-
-  function refreshAll() {
-    loadStats();
-    loadLogs();
-  }
-
-  // ─── Sections (minimal) ──────────────────────────────────────────────────
-  function showSection(s) {
-    document.querySelectorAll('nav a').forEach((a, i) => {
-      a.classList.toggle('active', ['dashboard','feed','logs'][i] === s);
-    });
-    if (s === 'feed') loadFeed();
-    if (s === 'logs') loadLogs();
-  }
-
-  // ─── Utils ───────────────────────────────────────────────────────────────
-  function escHtml(s) {
-    return String(s)
-      .replace(/&/g,'&amp;')
-      .replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;')
-      .replace(/"/g,'&quot;');
-  }
-
-  // ─── Init ─────────────────────────────────────────────────────────────────
-  loadStats();
-  loadLogs();
-  loadFeed();
-  setInterval(loadStats, 15000);  // auto-refresh stats every 15s
+/* ---------- polling (pauses when tab hidden) ---------- */
+loadStats(); loadLogs();
+setInterval(() => { if (!document.hidden) loadStats(); }, 5000);
+setInterval(() => { if (!document.hidden) loadLogs(); }, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadStats(); loadLogs(); } });
 </script>
 </body>
 </html>

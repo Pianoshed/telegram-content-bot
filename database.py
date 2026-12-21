@@ -422,3 +422,37 @@ def mark_reposted(link: str):
             "UPDATE posted_items SET last_reposted_at = now() WHERE link = %s",
             (link,),
         )
+
+
+# ---------------------------------------------------------------------------
+# Efficiency / smarter helpers (additive - existing functions unchanged)
+# ---------------------------------------------------------------------------
+
+def get_setting(key: str, default=None):
+    with _cursor() as cur:
+        cur.execute("SELECT value FROM bot_settings WHERE key = %s", (key,))
+        row = cur.fetchone()
+        return row["value"] if row else default
+
+
+def get_posted_links(links) -> set:
+    """Batch version of is_already_posted(): one query for many links."""
+    links = list(links)
+    if not links:
+        return set()
+    with _cursor() as cur:
+        cur.execute("SELECT link FROM posted_items WHERE link = ANY(%s)", (links,))
+        return {r["link"] for r in cur.fetchall()}
+
+
+def prune_old_data(log_days: int = 30, convo_days: int = 90):
+    """Keep the free-tier DB small: drop old logs / chat history."""
+    with _cursor() as cur:
+        cur.execute(
+            "DELETE FROM post_log WHERE created_at < now() - make_interval(days => %s)",
+            (max(1, int(log_days)),),
+        )
+        cur.execute(
+            "DELETE FROM conversations WHERE created_at < now() - make_interval(days => %s)",
+            (max(1, int(convo_days)),),
+        )

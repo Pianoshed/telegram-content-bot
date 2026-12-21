@@ -6,9 +6,9 @@ PRIMARY_CHANNEL = CHANNEL_USERNAMES[0]
 
 
 def format_post(post: dict) -> str:
-    title = html.escape(post["title"])
-    content = html.escape(post["content"])
-    link = post["link"]
+    title = html.escape(post.get("title") or "Untitled")
+    content = html.escape(post.get("content") or "Now on 9janetmovies.")
+    link = post.get("link") or ""
     tags = post.get("tags", [])
 
     tag_line = ""
@@ -37,7 +37,7 @@ def build_inline_keyboard(post: dict) -> list:
     if link.startswith("http://") or link.startswith("https://"):
         rows.append([
             {"text": "▶️ Watch Now", "url": link},
-            {"text": "📢 Share", "url": f"https://t.me/share/url?url={quote(link, safe='')}&text={quote(post['title'], safe='')}"},
+            {"text": "📢 Share", "url": f"https://t.me/share/url?url={quote(link, safe='')}&text={quote(post.get('title') or '', safe='')}"},
         ])
 
     rows.append([

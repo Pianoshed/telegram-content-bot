@@ -1,9 +1,13 @@
 import os
-import fcntl
+
+try:
+    import fcntl  # Linux/macOS only
+except ImportError:  # Windows local dev
+    fcntl = None
 from pathlib import Path
 
 from flask import Flask, render_template, jsonify, request
-from config import SECRET_KEY
+from config import SECRET_KEY, DAILY_POST_CAP
 import database as db
 import scheduler
 import random_poster
@@ -38,6 +42,8 @@ _lock_file = None
 
 def _acquire_worker_lock() -> bool:
     global _lock_file
+    if fcntl is None:  # no file locking on Windows - just start workers
+        return True
     _lock_file = open(_LOCK_PATH, "w")
     try:
         fcntl.flock(_lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -107,6 +113,7 @@ def api_stats():
     stats["scheduler_running"] = scheduler.is_running()
     stats["bot_running"] = telegram_bot.is_running()
     stats["random_poster_running"] = random_poster.is_running()
+    stats["daily_cap"] = DAILY_POST_CAP
     return jsonify(stats)
 
 
